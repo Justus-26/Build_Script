@@ -13,7 +13,7 @@ export DEVICE="${DEVICE:-violet}"
 export BUILD_TYPE="${BUILD_TYPE:-user}"
 export PROGRESS_DIR="${PROGRESS_DIR:-$HOME/progress}"
 SECOND_TREE_URL="${SECOND_TREE_URL:-https://github.com/Justadeayo/device_xiaomi_violet}"
-SECOND_TREE_BRANCH="${SECOND_TREE_BRANCH:-def}"
+SECOND_TREE_BRANCH="${SECOND_TREE_BRANCH:-dev}"
 SECOND_SF_PROJECT="${SECOND_SF_PROJECT:-justus-test-builds/Alt}"
 
 # ---- SHARED LIBS — fetched from the repo at runtime, sourced in order ----
