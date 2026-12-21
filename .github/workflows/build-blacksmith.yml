@@ -1,0 +1,90 @@
+name: Build DerpFest on Blacksmith (run_with_logs)
+
+# Runs the repo's own scripts unchanged:
+#   run_with_logs.sh  ->  build_derpfest.sh  (libs: deps, notify, progress, keys, upload, compile)
+# Live Telegram status, Refresh button, keys and SourceForge upload all come from those scripts.
+
+on:
+  workflow_dispatch:
+    inputs:
+      SCRIPT:
+        description: 'Entry script to run'
+        required: true
+        default: 'build_derpfest.sh'
+        type: choice
+        options:
+          - build_derpfest.sh
+          - build.sh
+          - builds.sh
+      RAW_BASE:
+        description: 'Raw URL folder of Build_Script'
+        required: true
+        default: 'https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main'
+
+jobs:
+  build:
+    name: DerpFest violet (${{ inputs.SCRIPT }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 720
+    env:
+      ROM_DIR: ${{ runner.temp }}/rom
+      RAW_BASE: ${{ inputs.RAW_BASE }}
+      SCRIPT: ${{ inputs.SCRIPT }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+      SF_ROM_DIR: Personal
+
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex \
+            git git-lfs gnupg gperf imagemagick jq lib32z1-dev libelf-dev \
+            liblz4-tool libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop \
+            openssl pngcrush python3 python3-pip rsync schedtool squashfs-tools \
+            unzip xsltproc yasm zip zlib1g-dev gcc-arm-linux-gnueabi \
+            binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu zstd
+          mkdir -p ~/.bin
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o ~/.bin/repo
+          chmod a+rx ~/.bin/repo
+          echo "$HOME/.bin" >> "$GITHUB_PATH"
+          git config --global user.name "Justus"
+          git config --global user.email "Justadeayo@gmail.com"
+
+      - name: Prepare build folder, secrets and SourceForge key
+        run: |
+          set -euo pipefail
+          mkdir -p "${ROM_DIR}/.ssh"
+          cd "${ROM_DIR}"
+          umask 077
+          printf 'TELEGRAM_BOT_TOKEN=%q\nTELEGRAM_CHAT_ID=%q\nKEY_PASS=%q\n' \
+            "${TELEGRAM_BOT_TOKEN}" "${TELEGRAM_CHAT_ID}" "${KEY_PASS}" > .secrets.env
+          chmod 600 .secrets.env
+          printf '%s\n' "${SF_SSH_KEY}" > .ssh/sourceforge_ed25519
+          chmod 700 .ssh
+          chmod 600 .ssh/sourceforge_ed25519
+          ssh-keygen -y -f .ssh/sourceforge_ed25519 >/dev/null \
+            || { echo "❌ SF_SSH_KEY is not a valid private key"; exit 1; }
+          echo "✅ Secrets written and SourceForge key validated"
+          df -h /
+
+      - name: Run ${{ inputs.SCRIPT }} via run_with_logs.sh
+        run: |
+          set -o pipefail
+          cd "${ROM_DIR}"
+          curl -fsSL "${RAW_BASE}/run_with_logs.sh" -o run_with_logs.sh
+          bash run_with_logs.sh "${SCRIPT}"
+
+      - name: Stop status listener and remove secrets
+        if: always()
+        run: |
+          pkill -f 'progress.sh _loop' || true
+          if [ -n "${ROM_DIR:-}" ] && [ -d "${ROM_DIR}" ]; then
+            cd "${ROM_DIR}"
+            rm -f .secrets.env
+            rm -rf .ssh vendor/lineage-priv/keys
+          fi
