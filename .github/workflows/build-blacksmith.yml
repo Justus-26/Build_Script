@@ -25,9 +25,8 @@ jobs:
   build:
     name: DerpFest violet (${{ inputs.SCRIPT }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 720
+    timeout-minutes: 350
     env:
-      ROM_DIR: ${{ runner.temp }}/rom
       RAW_BASE: ${{ inputs.RAW_BASE }}
       SCRIPT: ${{ inputs.SCRIPT }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -35,6 +34,8 @@ jobs:
       KEY_PASS: ${{ secrets.KEY_PASS }}
       SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
       SF_ROM_DIR: Personal
+      SYNC_JOBS: '8'
+      BUILD_JOBS: '16'
 
     steps:
       - name: Install build tools
@@ -58,12 +59,14 @@ jobs:
       - name: Prepare build folder, secrets and SourceForge key
         run: |
           set -euo pipefail
-          mkdir -p "${ROM_DIR}/.ssh"
-          cd "${ROM_DIR}"
+          mkdir -p "$HOME/.ssh"
+          cd "$HOME"
+
           umask 077
           printf 'TELEGRAM_BOT_TOKEN=%q\nTELEGRAM_CHAT_ID=%q\nKEY_PASS=%q\n' \
             "${TELEGRAM_BOT_TOKEN}" "${TELEGRAM_CHAT_ID}" "${KEY_PASS}" > .secrets.env
           chmod 600 .secrets.env
+
           printf '%s\n' "${SF_SSH_KEY}" > .ssh/sourceforge_ed25519
           chmod 700 .ssh
           chmod 600 .ssh/sourceforge_ed25519
@@ -75,7 +78,7 @@ jobs:
       - name: Run ${{ inputs.SCRIPT }} via run_with_logs.sh
         run: |
           set -o pipefail
-          cd "${ROM_DIR}"
+          cd "$HOME"
           curl -fsSL "${RAW_BASE}/run_with_logs.sh" -o run_with_logs.sh
           bash run_with_logs.sh "${SCRIPT}"
 
@@ -83,8 +86,8 @@ jobs:
         if: always()
         run: |
           pkill -f 'progress.sh _loop' || true
-          if [ -n "${ROM_DIR:-}" ] && [ -d "${ROM_DIR}" ]; then
-            cd "${ROM_DIR}"
+          if [ -n "$HOME" ] && [ -d "$HOME" ]; then
+            cd "$HOME"
             rm -f .secrets.env
             rm -rf .ssh vendor/lineage-priv/keys
           fi

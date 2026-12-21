@@ -12,6 +12,8 @@ MANIFEST_LOCAL_BRANCH="${MANIFEST_LOCAL_BRANCH:-main}"
 
 OUT_DIR="out/target/product/${DEVICE}"
 JOBS="${JOBS:-23}"
+SYNC_JOBS="${SYNC_JOBS:-23}"
+BUILD_JOBS="${BUILD_JOBS:-23}"
 BUILD_LOG="${PROGRESS_DIR}/build.log"
 
 compile_rom() {
@@ -21,7 +23,7 @@ compile_rom() {
   run_step "Initializing repository" repo init -u "${REPO_MANIFEST_URL}" -b "${REPO_MANIFEST_BRANCH}" --git-lfs --depth=1
   rm -rf .repo/local_manifests
   run_step "Fetching local device manifests" git clone --depth=1 -b "${MANIFEST_LOCAL_BRANCH}" "${MANIFEST_LOCAL_REPO}" .repo/local_manifests
-  run_step "Syncing sources" repo sync -c --force-sync --force-remove-dirty --no-tags --no-clone-bundle --prune -j"${JOBS}"
+  run_step "Syncing sources" repo sync -c --force-sync --force-remove-dirty --no-tags --no-clone-bundle --prune -j"${SYNC_JOBS}"
 
   progress_task "Checking release keys"
   setup_signing_keys
@@ -39,7 +41,7 @@ compile_rom() {
   local compile_start compile_time
   compile_start="$(date +%s)"
   BUILD_OK=0
-  if m derp -j"${JOBS}" 2>&1 | tee "${BUILD_LOG}"; then
+  if m derp -j"${BUILD_JOBS}" 2>&1 | tee "${BUILD_LOG}"; then
     BUILD_OK=1
   fi
   compile_time="$(_fmt $(( $(date +%s) - compile_start )))"
