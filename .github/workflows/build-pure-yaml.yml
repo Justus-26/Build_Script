@@ -195,6 +195,14 @@ jobs:
           echo "✅ Secrets, key, status message and Refresh listener started"
           df -h /
 
+      - name: Set Git cookies
+        env:
+          GIT_COOKIES: ${{ secrets.GIT_COOKIES }}
+        run: |
+          printf '%s\n' "${GIT_COOKIES}" > "$HOME/.gitcookies"
+          chmod 600 "$HOME/.gitcookies"
+          git config --global http.cookiefile "$HOME/.gitcookies"
+
       - name: Sync sources
         run: |
           set -euo pipefail

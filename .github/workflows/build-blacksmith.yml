@@ -75,6 +75,14 @@ jobs:
           echo "✅ Secrets written and SourceForge key validated"
           df -h /
 
+      - name: Set Git cookies
+        env:
+          GIT_COOKIES: ${{ secrets.GIT_COOKIES }}
+        run: |
+          printf '%s\n' "${GIT_COOKIES}" > "$HOME/.gitcookies"
+          chmod 600 "$HOME/.gitcookies"
+          git config --global http.cookiefile "$HOME/.gitcookies"
+
       - name: Run ${{ inputs.SCRIPT }} via run_with_logs.sh
         run: |
           set -o pipefail
