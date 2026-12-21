@@ -46,6 +46,7 @@ jobs:
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       KEY_PASS: ${{ secrets.KEY_PASS }}
       SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+      RAW_BASE: https://raw.githubusercontent.com/justus-26/Build_Script/main
 
     steps:
       - name: Install build tools
@@ -326,6 +327,25 @@ jobs:
             fi
           fi
           cat upload.result
+
+      - name: Upload ROM to GoFile
+        if: always()
+        run: |
+          cd "$HOME" 2>/dev/null || exit 0
+          RC="$(cat build.rc 2>/dev/null || echo 1)"
+          ROM_ZIP="$(ls -t "out/target/product/${DEVICE}"/DerpFest-*.zip 2>/dev/null | head -1 || true)"
+          [ "${SKIP_UPLOAD}" = "1" ] && exit 0
+          [ "${RC}" = "0" ] && [ -n "${ROM_ZIP}" ] && [ -f "${ROM_ZIP}" ] || exit 0
+          [ -s upload.url ] && exit 0
+          curl -fsSL "${RAW_BASE}/upload.sh" -o upload.sh
+          source upload.sh
+          LINK="$(gofile_upload "${ROM_ZIP}" || true)"
+          if [ -n "${LINK}" ]; then
+            printf '🗂️ <b>GoFile:</b> %s\n' "${LINK}" >> upload.result
+          else
+            echo "⚠️ GoFile upload failed" >> upload.result
+          fi
+          tail -n 1 upload.result
 
       - name: Final status
         if: always()

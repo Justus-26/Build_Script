@@ -50,10 +50,21 @@ update_ota_json() {
     || { rm -f "${JSON}.tmp"; echo "⚠️ Could not update ${DEVICE}.json" >&2; return 1; }
 }
 
-# Sets RESULT_LINE, ROM_LINK, ROM_SHA, ROM_SIZE, RECOVERY_LINK for the final report.
+gofile_upload() {
+  local FILE="$1" SERVER HOST LINK
+  [ -f "${FILE}" ] || { echo "❌ File not found: ${FILE}" >&2; return 1; }
+  SERVER="$(curl -fsS https://api.gofile.io/getServer | jq -r '.data.server' 2>/dev/null || true)"
+  HOST="${SERVER:+${SERVER}.}upload.gofile.io"
+  LINK="$(curl -fsS -F "file=@${FILE}" "https://${HOST}/uploadfile" | jq -r '.data.downloadPage' 2>/dev/null || true)"
+  [ -n "${LINK}" ] && [ "${LINK}" != "null" ] || { echo "⚠️ GoFile upload failed" >&2; return 1; }
+  echo "${LINK}"
+}
+
+# Sets RESULT_LINE, ROM_LINK, ROM_SHA, ROM_SIZE, RECOVERY_LINK, GOFILE_LINK for the final report.
 upload_artifacts() {
   ROM_ZIP="$(ls -t "${OUT_DIR}"/DerpFest-*.zip 2>/dev/null | head -1)"
   ROM_LINK=""
+  GOFILE_LINK=""
   ROM_SHA=""
   ROM_SIZE="not built"
   RECOVERY_LINK=""
@@ -81,7 +92,15 @@ upload_artifacts() {
       rm -f "${REC_FILE}"
     fi
 
-    RESULT_LINE="📤 <b>SourceForge (ROM):</b> ${ROM_LINK:-upload failed}
+    if [ -z "${ROM_LINK}" ]; then
+      progress_task "SourceForge failed, uploading ROM to GoFile"
+      GOFILE_LINK="$(gofile_upload "${ROM_ZIP}" || true)"
+    fi
+
+    RESULT_LINE="📤 <b>SourceForge (ROM):</b> ${ROM_LINK:-upload failed}"
+    [ -n "${GOFILE_LINK}" ] && RESULT_LINE="${RESULT_LINE}
+🗂️ <b>GoFile (ROM):</b> ${GOFILE_LINK}"
+    RESULT_LINE="${RESULT_LINE}
 🔐 <b>SHA256:</b> <code>${ROM_SHA}</code>"
   else
     RESULT_LINE="❌ ROM zip not found in ${OUT_DIR}"
