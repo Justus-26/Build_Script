@@ -24,7 +24,7 @@ on:
 jobs:
   build:
     name: DerpFest violet (${{ inputs.SCRIPT }})
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 350
     env:
       RAW_BASE: ${{ inputs.RAW_BASE }}
