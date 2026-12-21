@@ -22,13 +22,12 @@ jobs:
   build:
     name: DerpFest violet (pure YAML)
     runs-on: ubuntu-24.04
-    timeout-minutes: 720
+    timeout-minutes: 350
     env:
       ROM_NAME: DerpFest
       DEVICE: violet
       BUILD_TYPE: user
-      ROM_DIR: ${{ runner.temp }}/rom
-      JOBS: '16'
+      JOBS: '8'
       SKIP_UPLOAD: ${{ inputs.SKIP_UPLOAD }}
       MANIFEST_LOCAL_BRANCH: ${{ inputs.MANIFEST_LOCAL_BRANCH }}
       REPO_MANIFEST_URL: https://github.com/DerpFest-AOSP/android_manifest
@@ -69,8 +68,8 @@ jobs:
       - name: Write helper, secrets and key; start status message and listener
         run: |
           set -euo pipefail
-          mkdir -p "${ROM_DIR}/.ssh"
-          cd "${ROM_DIR}"
+          mkdir -p "$HOME/.ssh"
+          cd "$HOME"
           umask 077
 
           printf 'TELEGRAM_BOT_TOKEN=%q\nTELEGRAM_CHAT_ID=%q\nKEY_PASS=%q\n' \
@@ -80,6 +79,7 @@ jobs:
           chmod 600 .ssh/sourceforge_ed25519
           ssh-keygen -y -f .ssh/sourceforge_ed25519 >/dev/null \
             || { echo "❌ SF_SSH_KEY is not a valid private key"; exit 1; }
+
           cat > "${RUNNER_TEMP}/tg.sh" <<'EOF'
           TG_API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
           STATUS_DIR="${RUNNER_TEMP}/status"
@@ -195,7 +195,7 @@ jobs:
       - name: Sync sources
         run: |
           set -euo pipefail
-          cd "${ROM_DIR}"
+          cd "$HOME"
           source "${RUNNER_TEMP}/tg.sh"
           tg_task "Syncing sources"
           repo init -u "${REPO_MANIFEST_URL}" -b "${REPO_MANIFEST_BRANCH}" --git-lfs --depth=1
@@ -207,7 +207,7 @@ jobs:
       - name: Verify release keys
         run: |
           set -uo pipefail
-          cd "${ROM_DIR}"
+          cd "$HOME"
           source "${RUNNER_TEMP}/tg.sh"
           tg_task "Checking release keys"
 
@@ -247,15 +247,15 @@ jobs:
           else
             printf 'PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/releasekey\n' > "${PRIV_DIR}/keys.mk"
           fi
-          printf '%s\n' "${KEY_STATUS}" > "${ROM_DIR}/key_status"
+          printf '%s\n' "${KEY_STATUS}" > "$HOME/key_status"
           echo "${KEY_STATUS}"
 
       - name: Compile
         run: |
-          cd "${ROM_DIR}"
+          cd "$HOME"
           source "${RUNNER_TEMP}/tg.sh"
           tg_task "Compiling ${ROM_NAME} ${DEVICE}"
-          tg_log "${ROM_DIR}/build.log"
+          tg_log "$HOME/build.log"
 
           . build/envsetup.sh
           if ! lunch "lineage_${DEVICE}-cp2a-${BUILD_TYPE}"; then
@@ -279,7 +279,7 @@ jobs:
       - name: Upload to SourceForge
         run: |
           set -uo pipefail
-          cd "${ROM_DIR}"
+          cd "$HOME"
           source "${RUNNER_TEMP}/tg.sh"
           : > upload.url
           RC="$(cat build.rc 2>/dev/null || echo 1)"
@@ -291,7 +291,7 @@ jobs:
             echo "Build failed or no zip. Nothing uploaded." > upload.result
           else
             tg_task "Uploading ROM to SourceForge"
-            SF_KEY="${ROM_DIR}/.ssh/sourceforge_ed25519"
+            SF_KEY="$HOME/.ssh/sourceforge_ed25519"
             FNAME="$(basename "${ROM_ZIP}")"
             SSH="ssh -i ${SF_KEY} -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30"
             DEST="${SF_USER},${SF_PROJECT}@frs.sourceforge.net:/home/frs/project/${SF_PROJECT}/${SF_ROM_DIR}/"
@@ -319,7 +319,7 @@ jobs:
       - name: Final status
         if: always()
         run: |
-          cd "${ROM_DIR}" 2>/dev/null || exit 1
+          cd "$HOME" 2>/dev/null || exit 1
           source "${RUNNER_TEMP}/tg.sh"
           RC="$(cat build.rc 2>/dev/null || echo 1)"
           KEY_STATUS="$(cat key_status 2>/dev/null || echo 'Signing: unknown')"
@@ -335,6 +335,6 @@ jobs:
         if: always()
         run: |
           pkill -f 'tg.sh _loop' || true
-          cd "${ROM_DIR}" 2>/dev/null || exit 0
+          cd "$HOME" 2>/dev/null || exit 0
           rm -f .secrets.env
           rm -rf .ssh vendor/lineage-priv/keys
