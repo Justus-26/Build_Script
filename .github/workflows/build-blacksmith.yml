@@ -36,6 +36,7 @@ jobs:
       SF_ROM_DIR: Personal
       SYNC_JOBS: '8'
       BUILD_JOBS: '16'
+      ARTIFACT_DIR: /home/runner/artifacts
 
     steps:
       - name: Install build tools
@@ -89,6 +90,16 @@ jobs:
           cd "$HOME"
           curl -fsSL "${RAW_BASE}/run_with_logs.sh" -o run_with_logs.sh
           bash run_with_logs.sh "${SCRIPT}"
+
+      - name: Upload ROM as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DerpFest-violet-run-${{ github.run_number }}
+          path: ${{ env.ARTIFACT_DIR }}/*.zip
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: ignore
 
       - name: Stop status listener and remove secrets
         if: always()

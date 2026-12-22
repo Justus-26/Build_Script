@@ -29,6 +29,7 @@ jobs:
       BUILD_TYPE: user
       SYNC_JOBS: '8'
       BUILD_JOBS: '16'
+      ARTIFACT_DIR: /home/runner/artifacts
       SKIP_UPLOAD: ${{ inputs.SKIP_UPLOAD }}
       MANIFEST_LOCAL_BRANCH: ${{ inputs.MANIFEST_LOCAL_BRANCH }}
       REPO_MANIFEST_URL: https://github.com/DerpFest-AOSP/android_manifest
@@ -346,6 +347,28 @@ jobs:
             echo "⚠️ GoFile upload failed" >> upload.result
           fi
           tail -n 1 upload.result
+
+      - name: Stage ROM for artifact
+        if: always()
+        run: |
+          mkdir -p "${ARTIFACT_DIR}"
+          RC="$(cat "$HOME/build.rc" 2>/dev/null || echo 1)"
+          if [ "${RC}" = "0" ]; then
+            for z in "$HOME"/out/target/product/violet/DerpFest-*.zip; do
+              [ -f "$z" ] && { ln -f "$z" "${ARTIFACT_DIR}/" 2>/dev/null || cp -f "$z" "${ARTIFACT_DIR}/"; }
+            done
+          fi
+          ls -lh "${ARTIFACT_DIR}" || true
+
+      - name: Upload ROM as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DerpFest-violet-run-${{ github.run_number }}
+          path: ${{ env.ARTIFACT_DIR }}/*.zip
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: ignore
 
       - name: Final status
         if: always()

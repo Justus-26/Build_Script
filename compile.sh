@@ -16,6 +16,23 @@ SYNC_JOBS="${SYNC_JOBS:-23}"
 BUILD_JOBS="${BUILD_JOBS:-23}"
 BUILD_LOG="${PROGRESS_DIR}/build.log"
 
+# Hard-link the ROM zip into the artifact folder right after m derp succeeds.
+stage_rom_artifact() {
+  local dir="${ARTIFACT_DIR:-$HOME/artifacts}" zip
+  zip="$(ls -t "${OUT_DIR}"/DerpFest-*.zip 2>/dev/null | head -1)"
+  if [ -z "${zip}" ] || [ ! -f "${zip}" ]; then
+    echo "⚠️ No ROM zip found to stage as artifact"
+    return 0
+  fi
+  mkdir -p "${dir}"
+  if ln -f "${zip}" "${dir}/$(basename "${zip}")" 2>/dev/null || cp -f "${zip}" "${dir}/"; then
+    echo "ROM staged as artifact: ${dir}/$(basename "${zip}")"
+  else
+    echo "⚠️ Could not stage ROM artifact"
+  fi
+  return 0
+}
+
 compile_rom() {
   banner "${ROM_NAME}" "${DEVICE}" "${REPO_MANIFEST_BRANCH}"
   progress_start "${ROM_NAME} (Android 17) build" "${DEVICE}" "${BUILD_LOG}"
@@ -46,6 +63,10 @@ compile_rom() {
   fi
   compile_time="$(_fmt $(( $(date +%s) - compile_start )))"
 
+  if [ "${BUILD_OK}" -eq 1 ]; then
+    stage_rom_artifact
+  fi
+
   upload_artifacts
 
   echo "ROM LINK: ${ROM_LINK}"
@@ -67,9 +88,7 @@ compile_rom() {
 
 ${RESULT_LINE}"
 
+  # Only m derp decides failure. Upload problems are reported in the status message.
   [ "${BUILD_OK}" -eq 1 ] || return 1
-  if [ "${SKIP_UPLOAD:-0}" != "1" ] && [ -z "${ROM_LINK}" ] && [ -z "${GOFILE_LINK}" ]; then
-    return 1
-  fi
   return 0
 }
