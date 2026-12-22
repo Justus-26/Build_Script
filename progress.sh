@@ -13,7 +13,7 @@ progress_enabled() {
 _banner_url() {
   local name
   name="$(printf '%s' "${ROM_NAME:-DerpFest}" | tr '[:upper:]' '[:lower:]')-${DEVICE:-violet}.jpg"
-  echo "${RAW_BASE:-https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main}/assets/banners/${name}"
+  echo "${RAW_BASE:-https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main}/assets/banners/${name}"
 }
 
 banner_file() {

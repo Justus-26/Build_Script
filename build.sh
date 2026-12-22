@@ -13,7 +13,7 @@ export BUILD_TYPE="${BUILD_TYPE:-user}"
 export PROGRESS_DIR="${PROGRESS_DIR:-$HOME/progress}"
 
 # ---- SHARED LIBS — fetched from the repo at runtime, sourced in order ----
-RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main}"
+RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main}"
 LIB_DIR="${LIB_DIR:-/tmp/build-libs}"
 mkdir -p "${LIB_DIR}"
 

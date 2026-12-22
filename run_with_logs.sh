@@ -13,7 +13,7 @@
 # ==============================================================================
 
 TARGET="${1:-build_derpfest.sh}"
-RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main}"
+RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main}"
 BUILD_SCRIPT="${BUILD_SCRIPT:-$(pwd)/${TARGET}}"
 LOG_FILE="$(pwd)/build-$(date +%Y%m%d-%H%M%S).log"
 SPLIT_SIZE=45M   # Telegram bot uploads are capped at 50 MB per file

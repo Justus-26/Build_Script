@@ -17,7 +17,7 @@ SECOND_TREE_BRANCH="${SECOND_TREE_BRANCH:-dev}"
 SECOND_SF_PROJECT="${SECOND_SF_PROJECT:-justus-test-builds/Alt}"
 
 # ---- SHARED LIBS — fetched from the repo at runtime, sourced in order ----
-RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main}"
+RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main}"
 LIB_DIR="${LIB_DIR:-/tmp/build-libs}"
 mkdir -p "${LIB_DIR}"
 

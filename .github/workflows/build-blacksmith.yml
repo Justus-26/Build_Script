@@ -19,7 +19,7 @@ on:
       RAW_BASE:
         description: 'Raw URL folder of Build_Script'
         required: true
-        default: 'https://raw.githubusercontent.com/Justadeayo/build_script/refs/heads/main'
+        default: 'https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main'
 
 jobs:
   build:
