@@ -60,7 +60,7 @@ build_second_tree() {
   local compile_start compile_time
   compile_start="$(date +%s)"
   BUILD_OK=0
-  if m derp -j"${JOBS}" 2>&1 | tee "${PROGRESS_DIR}/build2.log"; then
+  if m derp -j"${BUILD_JOBS}" 2>&1 | tee "${PROGRESS_DIR}/build2.log"; then
     BUILD_OK=1
   fi
   compile_time="$(_fmt $(( $(date +%s) - compile_start )))"

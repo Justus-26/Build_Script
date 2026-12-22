@@ -68,7 +68,7 @@ compile_rom() {
 ${RESULT_LINE}"
 
   [ "${BUILD_OK}" -eq 1 ] || return 1
-  if [ "${SKIP_UPLOAD:-0}" != "1" ] && [ -z "${ROM_LINK}" ]; then
+  if [ "${SKIP_UPLOAD:-0}" != "1" ] && [ -z "${ROM_LINK}" ] && [ -z "${GOFILE_LINK}" ]; then
     return 1
   fi
   return 0

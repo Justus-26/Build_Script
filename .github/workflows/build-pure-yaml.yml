@@ -309,7 +309,7 @@ jobs:
             DEST="${SF_USER},${SF_PROJECT}@frs.sourceforge.net:/home/frs/project/${SF_PROJECT}/${SF_ROM_DIR}/"
             UP=1
             for i in 1 2 3 4 5; do
-              if rsync -a --partial --mkpath --timeout=120 --chmod=D755,F644 -e "${SSH}" "${ROM_ZIP}" "${DEST}"; then
+              if rsync -a --partial --timeout=120 --chmod=D755,F644 -e "${SSH}" "${ROM_ZIP}" "${DEST}"; then
                 UP=0; break
               fi
               echo "SourceForge attempt ${i} failed, retrying in 30s..."

@@ -21,7 +21,7 @@ sf_upload() {
   DEST="${SF_USER},${SF_PROJECT}@frs.sourceforge.net:/home/frs/project/${SF_PROJECT}/${DEST_DIR}"
 
   for i in 1 2 3 4 5; do
-    rsync -a --partial --mkpath --timeout=120 --chmod=D755,F644 --info=progress2 -e "${SSH}" "${FILE}" "${DEST}" >&2 && break
+    rsync -a --partial --timeout=120 --chmod=D755,F644 --info=progress2 -e "${SSH}" "${FILE}" "${DEST}" >&2 && break
     [ "${i}" -eq 5 ] && return 1
     echo "SourceForge attempt ${i} failed, retrying in 30s..." >&2
     sleep 30
