@@ -132,8 +132,8 @@ progress_start() {
   if [ -n "$banner" ]; then
     echo "progress: banner $banner, sending as photo" >&2
     resp=$(_tg sendPhoto \
-      -d chat_id="${TELEGRAM_CHAT_ID}" \
-      -d parse_mode=HTML \
+      --form-string chat_id="${TELEGRAM_CHAT_ID}" \
+      --form-string parse_mode=HTML \
       -F photo=@"$banner" \
       --form-string caption="$(progress_render)" \
       --form-string reply_markup="$(_keyboard "$(cat "$PROGRESS_DIR/run_id")")") && echo photo > "$PROGRESS_DIR/mode" \
