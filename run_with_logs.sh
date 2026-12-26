@@ -59,13 +59,20 @@ send_log() {
   gzip -c "${LOG_FILE}" > "${gz}"
 
   # Split into Telegram-sized parts if needed
-  split -b "${SPLIT_SIZE}" -d -a 2 "${gz}" "${gz}.part."
-  total=$(ls "${gz}".part.* | wc -l)
+  split -b "${SPLIT_SIZE}" -d -a 2 "${gz}" "${tmpdir}/part."
+  total=$(ls "${tmpdir}"/part.* | wc -l)
+  base="$(basename "${LOG_FILE}" .log)"
 
   i=0
-  for part in "${gz}".part.*; do
+  for part in "${tmpdir}"/part.*; do
     i=$((i + 1))
-    tg_doc "${part}" "${status}
+    if [ "${total}" -eq 1 ]; then
+      name="${base}.log.gz"
+    else
+      name="${base}.part$(printf '%02d' "${i}")of$(printf '%02d' "${total}").log.gz"
+    fi
+    mv "${part}" "${tmpdir}/${name}"
+    tg_doc "${tmpdir}/${name}" "${status}
 📄 Log part ${i}/${total}
 ⏰ $(TZ=Africa/Lagos date +'%Y-%m-%d %H:%M:%S WAT')" \
       || echo "⚠️ Could not send log part ${i}/${total} to Telegram."
