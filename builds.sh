@@ -14,7 +14,8 @@ export BUILD_TYPE="${BUILD_TYPE:-user}"
 export PROGRESS_DIR="${PROGRESS_DIR:-$HOME/progress}"
 SECOND_TREE_URL="${SECOND_TREE_URL:-https://github.com/Justadeayo/device_xiaomi_violet}"
 SECOND_TREE_BRANCH="${SECOND_TREE_BRANCH:-dev}"
-SECOND_SF_PROJECT="${SECOND_SF_PROJECT:-justus-test-builds/Alt}"
+SECOND_SF_PROJECT="${SECOND_SF_PROJECT:-justus-test-builds}"
+SECOND_SF_ROM_DIR="${SECOND_SF_ROM_DIR:-Alt}"
 
 # ---- SHARED LIBS — fetched from the repo at runtime, sourced in order ----
 RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/justus-26/build_script/refs/heads/main}"
@@ -66,6 +67,7 @@ build_second_tree() {
   compile_time="$(_fmt $(( $(date +%s) - compile_start )))"
 
   SF_PROJECT="${SECOND_SF_PROJECT}"
+  SF_ROM_DIR="${SECOND_SF_ROM_DIR}"
   upload_artifacts
 
   local status_line
